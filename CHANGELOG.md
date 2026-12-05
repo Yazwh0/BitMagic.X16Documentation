@@ -1,5 +1,9 @@
 # Changes
 
+## 0.1.1
+
+- The icon now matches the other BitMagic extensions'.
+
 ## 0.1.0
 
 The first version.
