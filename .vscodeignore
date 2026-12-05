@@ -1,0 +1,13 @@
+src/**
+out/**
+node_modules/**
+upstream-x16-docs/**
+.vscode/**
+.vscode-test/**
+.github/**
+**/*.ts
+**/*.map
+tsconfig.json
+esbuild.js
+.gitignore
+images/**

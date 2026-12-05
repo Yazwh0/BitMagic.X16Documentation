@@ -1,0 +1,89 @@
+name: Build
+
+# Builds and tests on every push and pull request. A tag like v0.2.0 also publishes that version of the
+# extension to the VS Marketplace and Open VSX, by trusted publishing (OIDC), so their policies name this file.
+#
+# The unit tests on the real docs use a clone of x16-docs at its latest release; the integration tests run in
+# VS Code under xvfb and download the docs themselves.
+
+on:
+  push:
+    branches: ["main"]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      # v0.2.0 -> 0.2.0; anything else gets a build number, so the artifact is still usable
+      - name: Version
+        id: version
+        run: |
+          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then v="${GITHUB_REF#refs/tags/v}"; else v="0.0.${{ github.run_number }}"; fi
+          echo "version=$v" >> "$GITHUB_OUTPUT"
+          echo "Version $v"
+
+      - name: Get the X16 docs
+        run: |
+          tag=$(gh release view -R X16Community/x16-docs --json tagName -q .tagName)
+          git clone --depth 1 --branch "$tag" https://github.com/X16Community/x16-docs upstream-x16-docs
+        env:
+          GH_TOKEN: ${{ github.token }}
+
+      - name: Build and test
+        run: |
+          npm ci
+          npm run compile
+          npm test
+
+      - name: Integration tests
+        run: xvfb-run -a node out/itest/run.js
+
+      - name: Package
+        run: |
+          npm version "${{ steps.version.outputs.version }}" --no-git-tag-version --allow-same-version
+          npx @vscode/vsce@4.1.1 package -o "bitmagic-x16documentation-${{ steps.version.outputs.version }}.vsix"
+
+      - name: Upload extension
+        uses: actions/upload-artifact@v4
+        with:
+          name: vsix
+          path: "*.vsix"
+
+  publish:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      id-token: write # OIDC, for trusted publishing
+    steps:
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Download extension
+        uses: actions/download-artifact@v4
+        with:
+          name: vsix
+          path: vsix
+
+      # each store goes on its own, so one failing doesn't hold back the other
+      - name: Publish to the VS Marketplace
+        if: ${{ !cancelled() }}
+        run: npx @vscode/vsce@4.1.1 publish --oidc --packagePath vsix/*.vsix
+
+      - name: Publish to Open VSX
+        if: ${{ !cancelled() }}
+        run: npx ovsx@1.4.0 publish --trusted-publishing --packagePath vsix/*.vsix

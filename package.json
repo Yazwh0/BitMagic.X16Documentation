@@ -1,0 +1,253 @@
+{
+    "name": "bitmagic-x16documentation",
+    "displayName": "BitMagic X16 Documentation",
+    "description": "The Commander X16 Programmer's Reference Guide inside VS Code: read it, search it, and look up KERNAL routines, BASIC keywords, VERA registers and 65C02 instructions from the editor.",
+    "version": "0.1.0",
+    "publisher": "yazwh0",
+    "icon": "icon.png",
+    "license": "GPL-3.0-or-later",
+    "repository": {
+        "type": "git",
+        "url": "https://github.com/Yazwh0/BitMagic.X16Documentation"
+    },
+    "bugs": {
+        "url": "https://github.com/Yazwh0/BitMagic.X16Documentation/issues"
+    },
+    "engines": {
+        "vscode": "^1.95.0"
+    },
+    "categories": [
+        "Other",
+        "Education"
+    ],
+    "keywords": [
+        "Commander X16",
+        "X16",
+        "6502",
+        "65C02",
+        "KERNAL",
+        "VERA",
+        "documentation",
+        "retro"
+    ],
+    "main": "./dist/extension.js",
+    "activationEvents": [],
+    "contributes": {
+        "viewsContainers": {
+            "activitybar": [
+                {
+                    "id": "bitmagicX16",
+                    "title": "BitMagic X16",
+                    "icon": "media/icon.svg"
+                }
+            ]
+        },
+        "views": {
+            "bitmagicX16": [
+                {
+                    "id": "x16docs.contents",
+                    "name": "X16 Reference",
+                    "icon": "media/icon.svg"
+                }
+            ]
+        },
+        "viewsWelcome": [
+            {
+                "view": "x16docs.contents",
+                "contents": "The X16 Reference is downloaded from the X16 community's documentation on GitHub the first time it's needed.\n[Download the X16 Reference](command:x16docs.update)",
+                "when": "!x16docs.loaded && !x16docs.loading"
+            },
+            {
+                "view": "x16docs.contents",
+                "contents": "Getting the X16 Reference...",
+                "when": "x16docs.loading"
+            }
+        ],
+        "commands": [
+            {
+                "command": "x16docs.open",
+                "title": "Open the X16 Reference",
+                "category": "X16 Reference",
+                "icon": "$(book)"
+            },
+            {
+                "command": "x16docs.search",
+                "title": "Search the X16 Reference",
+                "category": "X16 Reference",
+                "icon": "$(search)"
+            },
+            {
+                "command": "x16docs.lookup",
+                "title": "Look Up in the X16 Reference",
+                "category": "X16 Reference"
+            },
+            {
+                "command": "x16docs.update",
+                "title": "Check for an Updated X16 Reference",
+                "category": "X16 Reference",
+                "icon": "$(refresh)"
+            },
+            {
+                "command": "x16docs.chooseVersion",
+                "title": "Choose the X16 Reference Version",
+                "category": "X16 Reference"
+            },
+            {
+                "command": "x16docs.show",
+                "title": "Show in the X16 Reference",
+                "category": "X16 Reference"
+            },
+            {
+                "command": "x16docs.showNode",
+                "title": "Open",
+                "category": "X16 Reference"
+            },
+            {
+                "command": "x16docs.readerState",
+                "title": "Reader State (for tests)",
+                "category": "X16 Reference"
+            }
+        ],
+        "keybindings": [
+            {
+                "command": "x16docs.lookup",
+                "key": "ctrl+f1",
+                "mac": "cmd+f1",
+                "when": "editorTextFocus"
+            }
+        ],
+        "menus": {
+            "view/title": [
+                {
+                    "command": "x16docs.search",
+                    "when": "view == x16docs.contents",
+                    "group": "navigation@1"
+                },
+                {
+                    "command": "x16docs.open",
+                    "when": "view == x16docs.contents",
+                    "group": "navigation@2"
+                },
+                {
+                    "command": "x16docs.update",
+                    "when": "view == x16docs.contents",
+                    "group": "navigation@3"
+                }
+            ],
+            "editor/context": [
+                {
+                    "command": "x16docs.lookup",
+                    "when": "editorTextFocus && (editorHasSelection || resourceLangId in x16docs.languages)",
+                    "group": "navigation@90"
+                }
+            ],
+            "commandPalette": [
+                {
+                    "command": "x16docs.show",
+                    "when": "false"
+                },
+                {
+                    "command": "x16docs.showNode",
+                    "when": "false"
+                },
+                {
+                    "command": "x16docs.readerState",
+                    "when": "false"
+                },
+                {
+                    "command": "x16docs.lookup",
+                    "when": "editorIsOpen"
+                }
+            ]
+        },
+        "configuration": {
+            "title": "BitMagic X16 Documentation",
+            "properties": {
+                "bitMagicX16Documentation.version": {
+                    "type": "string",
+                    "default": "master",
+                    "enum": [
+                        "master",
+                        "latest",
+                        "tag"
+                    ],
+                    "enumItemLabels": [
+                        "Master (newest changes)",
+                        "Latest release",
+                        "A particular release"
+                    ],
+                    "enumDescriptions": [
+                        "The newest docs on x16-docs' master branch, updated as it changes. They may describe ROM changes that aren't released yet.",
+                        "The newest release (r49 when this extension was made), which matches the newest ROM.",
+                        "The release named in X16 Documentation: Version Tag, eg r48 for a machine on that ROM."
+                    ],
+                    "markdownDescription": "Which version of the [X16 docs](https://github.com/X16Community/x16-docs) to use. For a particular release, set `#bitMagicX16Documentation.versionTag#` too.\n\n[Choose from the list of releases](command:x16docs.chooseVersion)"
+                },
+                "bitMagicX16Documentation.versionTag": {
+                    "type": "string",
+                    "default": "",
+                    "markdownDescription": "The release to use when `#bitMagicX16Documentation.version#` is *A particular release*: a tag of [x16-docs](https://github.com/X16Community/x16-docs/releases) such as `r48`."
+                },
+                "bitMagicX16Documentation.checkForUpdates": {
+                    "type": "boolean",
+                    "default": true,
+                    "description": "Check GitHub for a newer version of the docs, at most once a day, and download it."
+                },
+                "bitMagicX16Documentation.localPath": {
+                    "type": "string",
+                    "default": "",
+                    "description": "Read the docs from this folder, a clone of x16-docs, instead of downloading them. For working offline or on the docs themselves."
+                },
+                "bitMagicX16Documentation.languages": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    },
+                    "default": [],
+                    "markdownDescription": "More languages that get *Look Up in the X16 Reference* on the editor's context menu, by language id (eg `c`, `ca65`). The BitMagic extensions add their own languages, so you only need this for others. The menu item is always there when text is selected, and the keyboard shortcut works in any file."
+                }
+            }
+        },
+        "languageModelTools": [
+            {
+                "name": "x16docs_search",
+                "toolReferenceName": "x16docs",
+                "displayName": "Search the X16 Reference",
+                "modelDescription": "Search the Commander X16 Programmer's Reference Guide: the X16's KERNAL API, BASIC, VERA video and audio registers, memory map, sound chips, CMDR-DOS, hardware and the 65C02. Give a routine or register name (CHROUT, ADDRx_L), an address ($FFD2, $9F20), a BASIC keyword, an instruction, or a few words on a topic. Returns the matching reference entries and the text of the most relevant sections.",
+                "userDescription": "Search the Commander X16 Programmer's Reference Guide.",
+                "canBeReferencedInPrompt": true,
+                "icon": "$(book)",
+                "inputSchema": {
+                    "type": "object",
+                    "properties": {
+                        "query": {
+                            "type": "string",
+                            "description": "What to look for: a name, an address such as $FFD2, or a few words."
+                        }
+                    },
+                    "required": [
+                        "query"
+                    ]
+                }
+            }
+        ]
+    },
+    "scripts": {
+        "vscode:prepublish": "npm run check && npm run bundle -- --production",
+        "bundle": "node esbuild.js",
+        "check": "tsc -p ./ --noEmit",
+        "compile": "tsc -p ./ && node esbuild.js",
+        "watch": "node esbuild.js --watch",
+        "test": "tsc -p ./ && node --test \"out/test/*.test.js\"",
+        "itest": "npm run compile && node out/itest/run.js"
+    },
+    "devDependencies": {
+        "@types/markdown-it": "^14.1.2",
+        "@types/node": "^20.0.0",
+        "@types/vscode": "^1.95.0",
+        "@vscode/test-electron": "^3.1.0",
+        "esbuild": "^0.24.0",
+        "markdown-it": "^14.1.0",
+        "typescript": "^5.6.0"
+    }
+}
