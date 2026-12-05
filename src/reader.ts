@@ -90,7 +90,11 @@ export class Reader implements vscode.Disposable {
     private ensurePanel(options: ShowOptions) {
         const column = options.beside ? vscode.ViewColumn.Beside : vscode.ViewColumn.Active;
         if (this.panel) {
-            this.panel.reveal(options.beside ? undefined : this.panel.viewColumn, options.preserveFocus);
+            // beside the code: if the reader is in the same group as the editor, showing it there would cover the
+            // code (and take the focus from it), so move it to the side
+            const editorColumn = vscode.window.activeTextEditor?.viewColumn;
+            const sameGroup = editorColumn !== undefined && editorColumn === this.panel.viewColumn;
+            this.panel.reveal(options.beside && sameGroup ? vscode.ViewColumn.Beside : options.beside ? undefined : this.panel.viewColumn, options.preserveFocus);
             return;
         }
         const panel = vscode.window.createWebviewPanel(Reader.viewType, "X16 Reference",

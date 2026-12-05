@@ -10,10 +10,11 @@ import * as vscode from "vscode";
 import { entryMarkdown } from "./core/format";
 import { describeEntry, DocIndex, LookupQuery, SearchResult } from "./core/search";
 import { DocEntry, DocTarget, EntryKind } from "./core/types";
+import { LookupProvider, registerLookupProvider } from "./lookupProviders";
 import { Reader } from "./reader";
 import { DocStore } from "./store";
 
-export type { DocEntry, DocTarget, EntryKind, LookupQuery };
+export type { DocEntry, DocTarget, EntryKind, LookupProvider, LookupQuery };
 
 /** A target for show: a place in the docs, or something to look up there. */
 export type ShowTarget = DocTarget | { name: string; kind?: EntryKind | EntryKind[] } | { address: number } | { query: string };
@@ -51,6 +52,13 @@ export interface X16DocumentationApi {
 
     /** Opens the reader at a target. Downloads the docs first if need be. */
     show(target: ShowTarget, options?: { preserveFocus?: boolean; beside?: boolean }): Promise<boolean>;
+
+    /**
+     * Tells Look Up (Ctrl+F1) what's at a position in your language, eg `{ name: "LOAD", kind: "basic" }`, rather
+     * than it guessing from the text. Return undefined where there's nothing, and the usual guess is used. Added
+     * after version 1 shipped, so check it's there before calling it.
+     */
+    registerLookupProvider?(languageId: string, provider: LookupProvider): vscode.Disposable;
 }
 
 export function showLink(target: ShowTarget): string {
@@ -73,6 +81,7 @@ export function createApi(store: DocStore, reader: Reader): X16DocumentationApi 
         hoverMarkdown: (entry, options) => entryMarkdown(entry, { link: showLink(entry.target), brief: options?.brief }),
         showLink,
         show: (target, options) => showTarget(store, reader, target, options),
+        registerLookupProvider,
     };
 }
 

@@ -1,7 +1,8 @@
 // Search (a quick pick that searches as you type) and Look Up (the word under the cursor or the selection).
 
 import * as vscode from "vscode";
-import { pickEntry } from "./api";
+import { pickEntry, showTarget } from "./api";
+import { hasLookupProvider, lookupAt } from "./lookupProviders";
 import { formatAddress, SearchResult } from "./core/search";
 import { Reader } from "./reader";
 import { DocStore } from "./store";
@@ -77,8 +78,22 @@ function icon(r: SearchResult): string {
     }
 }
 
-/** The word under the cursor ($FFD2, CHROUT, CHR$, PRINT#) or the selection, looked up; a search if it isn't found. */
+/**
+ * The word under the cursor ($FFD2, CHROUT, CHR$, PRINT#) or the selection, looked up; a search if it isn't found.
+ * Where the language's extension has a lookup provider, it says what's under the cursor instead.
+ */
 export async function lookupCommand(store: DocStore, reader: Reader, word?: string) {
+    if (word === undefined) {
+        const editor = vscode.window.activeTextEditor;
+        if (editor && editor.selection.isEmpty && hasLookupProvider(editor.document.languageId)) {
+            const target = await lookupAt(editor.document, editor.selection.active);
+            if (target) {
+                await showTarget(store, reader, target, { beside: true, preserveFocus: true });
+                return;
+            }
+        }
+    }
+
     const text = word ?? wordAtCursor();
     if (!text) {
         await searchCommand(store, reader);

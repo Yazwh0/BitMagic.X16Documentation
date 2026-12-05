@@ -1,5 +1,12 @@
 # Changes
 
+## 0.1.3
+
+- Other extensions can tell Look Up (Ctrl+F1) what's under the cursor in their language
+  (`registerLookupProvider` in the API), so it opens the right entry: BASIC's `LOAD` rather than the kernal's.
+- Look Up opens the reader beside your code even when the reader was in the same group, rather than covering the
+  code.
+
 ## 0.1.2
 
 - The icon's label is the same size as on the other BitMagic extensions' icons.

@@ -95,6 +95,34 @@ export async function run(): Promise<void> {
         assert.equal(tabsOfReader(), 1, "a second reader was opened");
     });
 
+    await step("look up asks the language's provider first", async () => {
+        assert.ok(api.registerLookupProvider, "registerLookupProvider missing");
+        // a provider that knows "SAY" is BASIC's PRINT, and nothing else
+        const provider = api.registerLookupProvider("plaintext", (document, position) => {
+            const range = document.getWordRangeAtPosition(position);
+            return range && document.getText(range) === "SAY" ? { name: "PRINT", kind: "basic" } : undefined;
+        });
+        try {
+            const document = await vscode.workspace.openTextDocument({ language: "plaintext", content: "SAY CHROUT" });
+            const editor = await vscode.window.showTextDocument(document);
+
+            editor.selection = new vscode.Selection(0, 1, 0, 1);
+            await vscode.commands.executeCommand("x16docs.lookup");
+            const said = await waitForRender(r => r.chapter === "chapter-4-basic-programming");
+            assert.equal(said.anchor, "print");
+
+            // where the provider has nothing, the usual guess at the word
+            assert.equal(vscode.window.activeTextEditor?.document, document, "the editor should still have the focus after a look up");
+            editor.selection = new vscode.Selection(0, 6, 0, 6);
+            await vscode.commands.executeCommand("x16docs.lookup");
+            const guessed = await waitForRender(r => r.anchor === "function-name-bsout");
+            assert.equal(guessed.chapter, "chapter-5-kernal");
+        } finally {
+            provider.dispose();
+            await vscode.commands.executeCommand("workbench.action.revertAndCloseActiveEditor");
+        }
+    });
+
     await step("the chat tool answers", async () => {
         if (!vscode.lm?.invokeTool)
             return;

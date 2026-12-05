@@ -91,10 +91,26 @@ interface X16DocumentationApi {
     hoverMarkdown(entry: DocEntry, options?: { brief?: boolean }): string;
     showLink(target: ShowTarget): string;
     show(target: ShowTarget, options?: { preserveFocus?: boolean; beside?: boolean }): Promise<boolean>;
+    // from 0.1.3: check it's there before calling it
+    registerLookupProvider?(languageId: string,
+        provider: (document: vscode.TextDocument, position: vscode.Position) => ShowTarget | undefined | Thenable<ShowTarget | undefined>): vscode.Disposable;
 }
 ```
 
 Pass `kind` to `lookup` when you know what the word is (a BASIC keyword, a `jsr` target, a register), so a label called `LOAD` doesn't turn up the BASIC command. `addressName` gives the best name for an address: the routine or register there, or the smallest memory range holding it.
+
+### Telling Look Up what's under the cursor
+
+Look Up (`Ctrl+F1`) guesses the word from the text. Your extension knows your language better, so it can say what's there instead:
+
+```ts
+docs.registerLookupProvider?.("x16basic", (document, position) => {
+    const keyword = keywordAt(document, position);           // your own parsing
+    return keyword ? { name: keyword, kind: "basic" } : undefined;
+});
+```
+
+Return any `ShowTarget`; `{ address }` suits names that don't match the docs, like Prog8's `cx16.VERA_ADDR_L`. Return `undefined` where there's nothing, and the usual guess is used. Dispose of what it returns to take the provider away. It arrived in 0.1.3, so the `?.` keeps you working with older versions.
 
 ### Commands
 
