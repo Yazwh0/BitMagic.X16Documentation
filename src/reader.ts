@@ -59,6 +59,11 @@ export class Reader implements vscode.Disposable {
         return !!this.panel;
     }
 
+    /** Where the reader is: changes on a move within a page too, which doesn't render it again. */
+    get currentTarget(): DocTarget | undefined {
+        return this.panel ? this.current?.target : undefined;
+    }
+
     private get current(): HistoryItem | undefined {
         return this.history[this.position];
     }

@@ -28,7 +28,7 @@ export function activate(context: vscode.ExtensionContext): X16DocumentationApi 
         vscode.commands.registerCommand("x16docs.show", (target?: ShowTarget, options?: { preserveFocus?: boolean; beside?: boolean }) =>
             showTarget(store, reader, target, options ?? { beside: true, preserveFocus: true })),
         // for the integration tests: what the reader last showed
-        vscode.commands.registerCommand("x16docs.readerState", () => ({ open: reader.isOpen, rendered: reader.lastRendered })),
+        vscode.commands.registerCommand("x16docs.readerState", () => ({ open: reader.isOpen, target: reader.currentTarget, rendered: reader.lastRendered })),
         vscode.commands.registerCommand("x16docs.showNode", (target: DocTarget) => reader.show(target, { preserveFocus: true })),
         vscode.workspace.onDidChangeConfiguration(e => {
             if (e.affectsConfiguration("bitMagicX16Documentation.languages"))
