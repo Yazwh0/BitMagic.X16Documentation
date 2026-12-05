@@ -45,6 +45,8 @@ jobs:
 
       - name: Integration tests
         run: xvfb-run -a node out/itest/run.js
+        env:
+          X16DOCS_GITHUB_TOKEN: ${{ github.token }} # the docs download calls GitHub's API
 
       - name: Package
         run: |

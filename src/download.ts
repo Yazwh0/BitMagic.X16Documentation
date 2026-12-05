@@ -105,6 +105,10 @@ export async function installedVersions(storage: string): Promise<Installed[]> {
 
 async function githubApi<T>(apiPath: string, signal?: AbortSignal): Promise<T> {
     const headers: Record<string, string> = { "User-Agent": userAgent, "Accept": "application/vnd.github+json" };
+    // CI sets this: runners share addresses, so they soon hit GitHub's limit on anonymous calls
+    const token = process.env.X16DOCS_GITHUB_TOKEN;
+    if (token)
+        headers["Authorization"] = `Bearer ${token}`;
     const response = await fetch(`https://api.github.com/${apiPath}`, { headers, signal });
     if (response.status === 403 || response.status === 429)
         throw new Error("GitHub is limiting requests from this address for now. Try again later, or set bitMagicX16Documentation.localPath to a clone of x16-docs.");
