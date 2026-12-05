@@ -2,7 +2,7 @@
     "name": "bitmagic-x16documentation",
     "displayName": "BitMagic X16 Documentation",
     "description": "The Commander X16 Programmer's Reference Guide inside VS Code: read it, search it, and look up KERNAL routines, BASIC keywords, VERA registers and 65C02 instructions from the editor.",
-    "version": "0.1.1",
+    "version": "0.1.2",
     "publisher": "yazwh0",
     "icon": "icon.png",
     "license": "GPL-3.0-or-later",

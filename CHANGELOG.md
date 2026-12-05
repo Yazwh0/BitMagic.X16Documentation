@@ -1,5 +1,9 @@
 # Changes
 
+## 0.1.2
+
+- The icon's label is the same size as on the other BitMagic extensions' icons.
+
 ## 0.1.1
 
 - The icon now matches the other BitMagic extensions'.
