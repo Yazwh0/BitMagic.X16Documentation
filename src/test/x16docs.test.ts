@@ -75,7 +75,9 @@ test("well known entries", options, () => {
     assert.equal(poke.target.anchor, "poke");
 
     assert.equal(one("BIN$").target.anchor, "bin");
-    assert.equal(one("FOR").name, "FOR-TO-STEP");
+    // "FOR" in r49's keyword table, "FOR-TO-STEP" (with FOR as an alias) later
+    assert.match(one("FOR").name, /^FOR/);
+    assert.equal(one("FOR").kind, "basic");
     assert.equal(one("ADDR0_L").address, 0x9f20);
     assert.equal(one("VERA_DATA0").name, "DATA0");
     assert.equal(one("LDA").kind, "opcode");

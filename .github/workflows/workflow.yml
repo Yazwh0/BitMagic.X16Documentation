@@ -3,7 +3,7 @@ name: Build
 # Builds and tests on every push and pull request. A tag like v0.2.0 also publishes that version of the
 # extension to the VS Marketplace and Open VSX, by trusted publishing (OIDC), so their policies name this file.
 #
-# The unit tests on the real docs use a clone of x16-docs at its latest release; the integration tests run in
+# The unit tests on the real docs use a clone of x16-docs (master); the integration tests run in
 # VS Code under xvfb and download the docs themselves.
 
 on:
@@ -33,12 +33,9 @@ jobs:
           echo "version=$v" >> "$GITHUB_OUTPUT"
           echo "Version $v"
 
+      # master, as the extension uses by default; the tests also pass on the latest release
       - name: Get the X16 docs
-        run: |
-          tag=$(gh release view -R X16Community/x16-docs --json tagName -q .tagName)
-          git clone --depth 1 --branch "$tag" https://github.com/X16Community/x16-docs upstream-x16-docs
-        env:
-          GH_TOKEN: ${{ github.token }}
+        run: git clone --depth 1 https://github.com/X16Community/x16-docs upstream-x16-docs
 
       - name: Build and test
         run: |
